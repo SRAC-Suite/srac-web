@@ -60,7 +60,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const watchDemo = document.getElementById('watchDemo');
     if (watchDemo) {
         watchDemo.addEventListener('click', function() {
-            window.open('https://youtu.be/NV3BSmPhQcU', '_blank');
+            window.open('https://youtube.com/playlist?list=PLBYb_J3gY2OgKAE2GSYMp8mxbhNiOom-7&si=I4ijIJz5DnRJY1QQ', '_blank');
         });
     }
 
@@ -227,6 +227,301 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     const downloadTerminals = document.querySelectorAll('.download-terminal');
+    const terminalAnswers = [
+        {
+            pattern: /\b(clear)\b/i,
+            answer: { text: '' }
+        },
+        {
+            pattern: /\b(help|what can i ask)\b/i,
+            answer: { text: 'Ask about SRAC, its developer, GitHub, downloads, or tutorials.' }
+        },
+        {
+            pattern: /\b(who|person|developer|creator|made|created|built)\b.*\b(srac|you|it|this)\b|\b(srac|you|it|this)\b.*\b(developer|creator|made|created|built)\b/i,
+            answer: { text: 'SRAC was created by Tanishq JM.' }
+        },
+        {
+            pattern: /\b(open|visit|go to|show me|take me to)\b.*\b(tanishq|developer|his)?\b.*\b(github|profile)\b|\b(open|visit|go to)\b.*\b(tanishq github|his github|developer github)\b/i,
+            answer: { text: 'Opening Tanishq JM’s GitHub profile', actionUrl: 'https://github.com/Tanishq-JM', destinationLabel: 'Tanishq JM’s GitHub profile' }
+        },
+        {
+            pattern: /\b(open|visit|go to|show me|take me to)\b.*\b(srac|official|project)?\b.*\b(github|repo|repository|source code)\b|\b(open|visit|go to)\b.*\b(srac repo|official repo|srac repository)\b/i,
+            answer: { text: 'Opening the official SRAC GitHub repository', actionUrl: 'https://github.com/SRAC-Suite/SRAC', destinationLabel: 'official SRAC GitHub repository' }
+        },
+        {
+            pattern: /\b(open|visit|go to|show me|take me to)\b.*\b(tanishq|developer|his)?\b.*\b(linkedin|linked in)\b|\b(open|visit|go to)\b.*\b(linkedin|linked in)\b/i,
+            answer: { text: 'Opening Tanishq JM’s LinkedIn profile', actionUrl: 'https://www.linkedin.com/in/tanishq-jm', destinationLabel: 'Tanishq JM’s LinkedIn profile' }
+        },
+        {
+            pattern: /\b(open|visit|go to|show me|take me to)\b.*\b(srac website|official srac website|srac site|official srac site)\b/i,
+            answer: { text: 'Opening the official SRAC website', actionUrl: 'https://srac-suite.github.io/srac-web/', destinationLabel: 'official SRAC website' }
+        },
+        {
+            pattern: /\b(open|watch|play|visit|go to|show me)\b.*\b(tutorial|tutorials|playlist|srac videos?)\b/i,
+            answer: { text: 'Opening the SRAC tutorial playlist', actionUrl: 'https://youtube.com/playlist?list=PLBYb_J3gY2OgKAE2GSYMp8mxbhNiOom-7&si=I4ijIJz5DnRJY1QQ', destinationLabel: 'SRAC tutorial playlist' }
+        },
+        {
+            pattern: /\b(tanishq|developer|his)\b.*\b(github|profile|link)\b|\b(github|profile|link)\b.*\b(tanishq|his|developer)\b/i,
+            answer: { text: 'Tanishq JM’s GitHub:', link: 'https://github.com/Tanishq-JM', label: 'Open profile' }
+        },
+        {
+            pattern: /\b(srac|official|project|source code|repository|repo)\b.*\b(github|repository|repo|source code|link)\b|\b(github|repository|repo|source code)\b.*\b(srac|official|project)\b/i,
+            answer: { text: 'Official SRAC GitHub:', link: 'https://github.com/SRAC-Suite/SRAC', label: 'Open repository' }
+        },
+        {
+            pattern: /\b(tutorial|tutorials|playlist|learn|videos?)\b/i,
+            answer: { text: 'SRAC tutorial playlist:', link: 'https://youtube.com/playlist?list=PLBYb_J3gY2OgKAE2GSYMp8mxbhNiOom-7&si=I4ijIJz5DnRJY1QQ', label: 'Watch playlist' }
+        },
+        {
+            pattern: /\b(download|installer|release|latest version|version)\b/i,
+            answer: { text: 'Get SRAC from the official releases:', link: 'https://github.com/SRAC-Suite/SRAC/releases/latest', label: 'Open releases' }
+        },
+        {
+            pattern: /\b(what is|what does|meaning|stand for|about|features?|used for)\b.*\bsrac\b|\bsrac\b.*\b(what|meaning|stand for|features?|used for)\b/i,
+            answer: { text: 'SRAC means Student Result Analysis Core. It automates student-result processing and analysis.' }
+        },
+        {
+            pattern: /\b(real terminal|run commands?|execute commands?|access my computer)\b/i,
+            answer: { text: 'This demo answers questions only; it does not run computer commands.' }
+        },
+        {
+            pattern: /\b(ai|llm|api|offline|locally|local|backend|sent)\b/i,
+            answer: { text: 'Questions are matched locally in this page; no AI service or backend is connected.' }
+        },
+        {
+            pattern: /\b(hello|hi|hey)\b/i,
+            answer: { text: 'Hi! Ask me about SRAC, its developer, GitHub, downloads, or tutorials.' }
+        },
+        {
+            pattern: /\b(thank you|thanks)\b/i,
+            answer: { text: 'You’re welcome!' }
+        }
+    ];
+
+    function findTerminalAnswer(question) {
+        const match = terminalAnswers.find(entry => entry.pattern.test(question));
+        return match ? match.answer : { text: 'I don’t know that one yet. Try asking about SRAC, its developer, GitHub, downloads, or tutorials.' };
+    }
+
+    function appendTerminalAnswer(output, answer) {
+        output.textContent = answer.text;
+        if (answer.link) {
+            const link = document.createElement('a');
+            link.href = answer.link;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = answer.label;
+            output.appendChild(link);
+        }
+    }
+
+    function openTerminalDestination(output, answer) {
+        const destination = window.open('about:blank', '_blank');
+
+        const status = document.createElement('span');
+        status.className = 'terminal-open-status';
+        status.textContent = destination
+            ? `Opening ${answer.destinationLabel}…`
+            : 'Your browser blocked the new tab. Open it here:';
+
+        const link = document.createElement('a');
+        link.href = answer.actionUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Open page';
+        output.append(status, link);
+
+        if (destination) {
+            const progress = document.createElement('span');
+            progress.className = 'terminal-open-progress';
+            progress.setAttribute('role', 'progressbar');
+            progress.setAttribute('aria-label', `Opening ${answer.destinationLabel}`);
+            progress.setAttribute('aria-valuemin', '0');
+            progress.setAttribute('aria-valuemax', '100');
+            const progressFill = document.createElement('span');
+            progressFill.className = 'terminal-open-progress-fill';
+            progress.appendChild(progressFill);
+            output.appendChild(progress);
+
+            window.requestAnimationFrame(() => progress.classList.add('is-loading'));
+            window.setTimeout(() => {
+                if (!status.isConnected) return;
+                if (destination.closed) {
+                    status.textContent = 'The new tab was closed before redirecting. Use the link:';
+                    progress.remove();
+                    return;
+                }
+                destination.location.replace(answer.actionUrl);
+                destination.opener = null;
+                status.textContent = `Redirecting to ${answer.destinationLabel}…`;
+            }, 1600);
+        }
+    }
+
+    function createTerminalPrompt(content) {
+        const line = document.createElement('div');
+        line.className = 'terminal-line';
+        line.dataset.interactiveLine = 'true';
+
+        const prompt = document.createElement('span');
+        prompt.className = 'prompt';
+        prompt.textContent = 'srac@system';
+
+        const path = document.createElement('span');
+        path.className = 'path';
+        path.textContent = '~';
+
+        const cursor = document.createElement('span');
+        cursor.className = 'command-cursor blinking';
+        cursor.textContent = '$';
+
+        const input = document.createElement('input');
+        input.className = 'command-text terminal-input';
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.autocapitalize = 'off';
+        input.spellcheck = false;
+        input.setAttribute('aria-label', 'Ask SRAC a question');
+        input.placeholder = '';
+
+        line.append(prompt, path, cursor, input);
+        content.appendChild(line);
+        return { line, input, cursor };
+    }
+
+    function initializeQuestionTerminal(terminal) {
+        const content = terminal.querySelector('.terminal-content');
+        if (!content || content.questionTerminalInitialized) return;
+
+        content.questionTerminalInitialized = true;
+        const initialPromptLine = content.querySelector('.terminal-interaction-prompt') || content.querySelector('.terminal-line:last-child');
+        const initialCursor = initialPromptLine && initialPromptLine.querySelector('.command-cursor');
+        if (!initialCursor) return;
+
+        let input = initialPromptLine.querySelector('.terminal-input');
+        if (!input) {
+            input = document.createElement('input');
+            input.className = 'command-text terminal-input';
+            input.type = 'text';
+            input.autocomplete = 'off';
+            input.autocapitalize = 'off';
+            input.spellcheck = false;
+            input.setAttribute('aria-label', 'Ask SRAC a question');
+            initialCursor.insertAdjacentElement('afterend', input);
+        }
+        let activeLine = initialPromptLine;
+        activeLine.classList.add('terminal-interaction-prompt');
+        let activeInput = input;
+        let activeCursor = initialCursor;
+
+        function handleQuestion(event) {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            const question = activeInput.value.trim();
+            if (!question) return;
+
+            if (/^\s*clear\s*$/i.test(question)) {
+                content.querySelectorAll('.terminal-interaction-command, .terminal-interaction-output').forEach(line => line.remove());
+                activeInput.value = '';
+                activeInput.focus();
+                return;
+            }
+
+            content.querySelectorAll('.terminal-interaction-command, .terminal-interaction-output').forEach(line => line.remove());
+
+            const command = document.createElement('span');
+            command.className = 'command-text';
+            command.textContent = question;
+            activeLine.replaceChild(command, activeInput);
+            activeLine.classList.remove('terminal-interaction-prompt');
+            activeLine.classList.add('terminal-interaction-command');
+            activeCursor.classList.remove('blinking');
+
+            const outputLine = document.createElement('div');
+            outputLine.className = 'terminal-line output-line terminal-interaction-output';
+            const output = document.createElement('span');
+            output.className = 'output-text';
+            const answer = findTerminalAnswer(question);
+            if (answer.actionUrl) {
+                openTerminalDestination(output, answer);
+            } else {
+                appendTerminalAnswer(output, answer);
+            }
+            outputLine.appendChild(output);
+            content.appendChild(outputLine);
+
+            const nextPrompt = createTerminalPrompt(content);
+            nextPrompt.line.classList.add('terminal-interaction-prompt');
+            activeLine = nextPrompt.line;
+            activeInput = nextPrompt.input;
+            activeCursor = nextPrompt.cursor;
+            activeInput.addEventListener('keydown', handleQuestion);
+            activeInput.focus();
+        }
+
+        input.addEventListener('keydown', handleQuestion);
+    }
+
+    function animateHeroTerminal(terminal) {
+        const content = terminal.querySelector('.terminal-content');
+        if (!content) return;
+
+        const lines = Array.from(content.children).filter(line => line.classList.contains('terminal-line'));
+        const input = content.querySelector('.terminal-input');
+        if (input) {
+            input.disabled = true;
+            input.tabIndex = -1;
+            input.setAttribute('aria-disabled', 'true');
+        }
+
+        lines.forEach(line => {
+            line.classList.add('terminal-startup-line');
+        });
+
+        function revealLine(index) {
+            if (index >= lines.length) return;
+
+            const line = lines[index];
+            line.classList.add('is-visible');
+
+            if (line === lines[lines.length - 1]) {
+                if (input) {
+                    input.disabled = false;
+                    input.tabIndex = 0;
+                    input.removeAttribute('aria-disabled');
+                }
+                return;
+            }
+
+            const commandText = line.querySelector('.command-text');
+            if (!commandText) {
+                window.setTimeout(() => revealLine(index + 1), 225);
+                return;
+            }
+
+            const originalMarkup = commandText.innerHTML;
+            const command = commandText.textContent;
+            commandText.textContent = '';
+            let characterIndex = 0;
+
+            const typingTimer = window.setInterval(() => {
+                commandText.textContent += command[characterIndex];
+                characterIndex += 1;
+                if (characterIndex >= command.length) {
+                    window.clearInterval(typingTimer);
+                    commandText.innerHTML = originalMarkup;
+                    window.setTimeout(() => revealLine(index + 1), 150);
+                }
+            }, 16);
+        }
+
+        if (lines.length) window.setTimeout(() => revealLine(0), 250);
+    }
+
+    document.querySelectorAll('.liquid-terminal').forEach(terminal => {
+        initializeQuestionTerminal(terminal);
+        animateHeroTerminal(terminal);
+    });
     
     function initDownloadTerminalAnimations() {
         downloadTerminals.forEach((terminal, index) => {
@@ -305,11 +600,28 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     function initTerminalInteractions() {
-        downloadTerminals.forEach(terminal => {
+        const interactiveTerminals = document.querySelectorAll('.download-terminal, .liquid-terminal');
+        interactiveTerminals.forEach(terminal => {
             const terminalGlass = terminal.querySelector('.terminal-glass');
             const controlButtons = terminal.querySelectorAll('.control-button');
             
-            controlButtons.forEach((button, index) => {
+            controlButtons.forEach(button => {
+                const controlName = button.classList.contains('close')
+                    ? 'Close terminal'
+                    : button.classList.contains('minimize')
+                        ? 'Minimize terminal'
+                        : 'Maximize terminal';
+                button.setAttribute('role', 'button');
+                button.setAttribute('tabindex', '0');
+                button.setAttribute('aria-label', controlName);
+                button.setAttribute('title', controlName);
+                button.addEventListener('keydown', event => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        button.click();
+                    }
+                });
+
                 button.addEventListener('click', function(e) {
                     e.stopPropagation();
                     
@@ -548,6 +860,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         `;
                         
                         const fullscreenTerminal = terminalGlass.cloneNode(true);
+                        initializeQuestionTerminal(fullscreenTerminal);
                         fullscreenTerminal.style.cssText = `
                             width: 95vw;
                             height: 90vh;

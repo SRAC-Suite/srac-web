@@ -386,52 +386,42 @@ body {
     border-radius: 50%;
     position: relative;
     cursor: pointer;
-    transition: all 0.3s ease;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+    transition: filter 0.15s ease;
 }
 
+.control-button::after {
+    position: absolute;
+    inset: -1px 0 0;
+    display: grid;
+    place-items: center;
+    color: rgba(0, 0, 0, 0.65);
+    font: 700 10px/1 Arial, sans-serif;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.control-button.close::after { content: '\00D7'; }
+.control-button.minimize::after { content: '\2212'; }
+.control-button.maximize::after { content: '+'; }
+
 .control-button.close {
-    background: linear-gradient(135deg, #ff5f57, #ff1744);
-    box-shadow: 
-        inset 0 1px 2px rgba(0, 0, 0, 0.2),
-        0 0 10px rgba(255, 95, 87, 0.6);
+    background: #ff5f57;
 }
 
 .control-button.minimize {
-    background: linear-gradient(135deg, #ffbd2e, #ffa000);
-    box-shadow: 
-        inset 0 1px 2px rgba(0, 0, 0, 0.2),
-        0 0 10px rgba(255, 189, 46, 0.6);
+    background: #febc2e;
 }
 
 .control-button.maximize {
-    background: linear-gradient(135deg, #28ca42, #00c853);
-    box-shadow: 
-        inset 0 1px 2px rgba(0, 0, 0, 0.2),
-        0 0 10px rgba(40, 202, 66, 0.6);
+    background: #28c840;
 }
 
 .control-button:hover {
-    transform: scale(1.3);
-    box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+    filter: brightness(1.08);
 }
 
-.control-button.close:hover {
-    box-shadow: 0 0 25px rgba(255, 95, 87, 1);
-    animation: closeButtonGlow 0.5s ease-in-out infinite;
-}
-
-.control-button.minimize:hover {
-    box-shadow: 0 0 25px rgba(255, 189, 46, 1);
-}
-
-.control-button.maximize:hover {
-    box-shadow: 0 0 25px rgba(40, 202, 66, 1);
-}
-
-@keyframes closeButtonGlow {
-    0%, 100% { filter: brightness(1); }
-    50% { filter: brightness(1.5) saturate(1.5); }
+.control-button:hover::after {
+    opacity: 1;
 }
 
 .terminal-title-bar {
@@ -482,6 +472,7 @@ body {
         rgba(255, 255, 255, 0.02) 100%);
     border-radius: 12px;
     box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    overflow: visible;
 }
 
 .terminal-line {
@@ -499,6 +490,30 @@ body {
 .terminal-line:nth-child(3) { animation-delay: 2.5s; }
 .terminal-line:nth-child(4) { animation-delay: 3.5s; }
 .terminal-line:nth-child(5) { animation-delay: 4.5s; }
+
+.liquid-terminal .terminal-content,
+.liquid-terminal .terminal-content * {
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+.liquid-terminal .terminal-interaction-command,
+.liquid-terminal .terminal-interaction-prompt,
+.liquid-terminal .terminal-interaction-output {
+    animation: terminalFadeIn 0.35s ease both;
+}
+
+.liquid-terminal .terminal-startup-line {
+    opacity: 0 !important;
+    animation: none !important;
+    transform: translateY(8px) !important;
+}
+
+.liquid-terminal .terminal-startup-line.is-visible {
+    opacity: 1 !important;
+    animation: none !important;
+    transform: none !important;
+}
 
 @keyframes terminalFadeIn {
     from { 
@@ -547,6 +562,76 @@ body {
     gap: 0.5rem;
     font-weight: 500;
     text-shadow: 0 0 2px rgba(224, 224, 224, 0.2);
+}
+
+.terminal-interaction-command,
+.terminal-interaction-prompt {
+    flex-wrap: nowrap;
+    overflow: hidden;
+}
+
+.terminal-interaction-command .command-text {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.terminal-interaction-prompt .terminal-input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-shadow: inherit;
+}
+
+.terminal-interaction-output {
+    display: block;
+    margin: 0 0 0.75rem 1rem;
+}
+
+.terminal-interaction-output .output-text {
+    display: block;
+    overflow-wrap: anywhere;
+}
+
+.terminal-interaction-output a {
+    color: #00d4ff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    margin-left: 0.5rem;
+}
+
+.terminal-open-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.terminal-open-progress {
+    display: block;
+    width: min(100%, 20rem);
+    height: 4px;
+    margin-top: 0.55rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.terminal-open-progress-fill {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #00d4ff, #06ffa5);
+    transition: width 1.6s linear;
+}
+
+.terminal-open-progress.is-loading .terminal-open-progress-fill {
+    width: 100%;
 }
 
 .version-badge {
