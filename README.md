@@ -1,3 +1,13 @@
+# ⚠️ DISCONTINUED: SRAC Desktop (.exe)
+
+> [!CAUTION]
+> **The SRAC Windows application (.exe) is discontinued and will not be operational from 1 January 2027.**
+> No further updates, fixes or support will be provided for it.
+>
+> **This README is kept only for legacy reference.** The features, downloads and tutorials below apply to the discontinued version.
+
+---
+
 # VTU Result Analysis Software | SRAC (Student Result Analysis Core)
 
 [![Platform](https://img.shields.io/badge/Platform-Windows-blue)](https://srac-suite.github.io/srac-web/)
@@ -11,6 +21,10 @@
 [![Official Website](https://img.shields.io/badge/Official_Website-Visit-2563eb?style=for-the-badge)](https://srac-suite.github.io/srac-web/)
 [![Download](https://img.shields.io/badge/Download-v1.0.0-16a34a?style=for-the-badge)](https://github.com/SRAC-Suite/SRAC/releases/tag/v1.0.0)
 [![Tutorials](https://img.shields.io/badge/Video_Tutorials-YouTube-dc2626?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/playlist?list=PLBYb_J3gY2OgKAE2GSYMp8mxbhNiOom-7)
+
+
+
+
 
 > **Looking for the SRAC software?** This repository is only the code of the official SRAC website. It is not the application. Get the application from the [Download section of the website](https://srac-suite.github.io/srac-web/) or the [v1.0.0 release](https://github.com/SRAC-Suite/SRAC/releases/tag/v1.0.0).
 
